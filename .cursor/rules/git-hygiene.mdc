@@ -1,0 +1,49 @@
+---
+description: Git hygiene — focused commits, no secrets, no generated noise
+alwaysApply: true
+---
+
+# Git Hygiene
+
+## Why this rule exists
+
+Clean history supports assignment submission review and demonstrates professional engineering habits.
+
+## Commit practices
+
+- **One logical change per commit** — e.g., "phase 3: add pixel detection helper" not mixed refactors
+- Write messages in imperative mood: `Add pixel helper`, `Update LLD for coordinate engine`
+- Include architecture doc updates in the **same commit** as the code they describe
+- Do not commit unless the user explicitly asks
+
+## Never commit
+
+- `node_modules/`
+- `logs/*.log` (runtime output)
+- `.env`, credentials, API keys
+- OS files (`.DS_Store`, `Thumbs.db`)
+- Commented-out dead code blocks
+
+## Branch and PR hygiene
+
+- Keep branches focused on one phase or feature where possible
+- PR description references phase doc and lists acceptance criteria checked
+- Link ADR number when architectural decision is included
+
+## Before pushing
+
+- `npm start` still works
+- `npm test` passes for affected phases
+- No unintended files staged (`git status` clean except intentional changes)
+
+## Architecture sync in commits
+
+When code changes module APIs, the commit should include corresponding `LLD.md` updates. Reviewers should never see code-only drift from documentation.
+
+## Amending
+
+Avoid `git commit --amend` on shared/pushed history unless user explicitly requests.
+
+## .gitignore awareness
+
+Ensure `logs/` contents and dependencies stay ignored. Do not force-add generated logs for debugging artifacts.

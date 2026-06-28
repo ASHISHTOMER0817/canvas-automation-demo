@@ -1,0 +1,60 @@
+---
+description: Project directory layout and small focused module standards
+alwaysApply: true
+---
+
+# Modules and Project Structure
+
+## Why this rule exists
+
+Consistent structure lets reviewers and interviewers navigate 14 phases without hunting for files.
+
+## Directory conventions
+
+```
+app/           Server-side Node modules (state, WS, logger, entry)
+public/        Browser static assets (HTML shell, canvas, client WS)
+helpers/       Playwright automation utilities (created per phase)
+tests/         Playwright specs (*.spec.js)
+logs/          Runtime output (not source)
+architecture/  Design docs — source of truth
+docs/          Assignment-facing writeups
+.cursor/rules/ Cursor agent rules
+```
+
+## Module size guidelines
+
+- Target **≤ 150 lines** per module; split at ~100 if multiple concerns emerge
+- One exported factory or cohesive API surface per file
+- No "utils.js" junk drawer — name by responsibility (`pixel.js`, `coordinate.js`)
+
+## Adding new files
+
+1. Confirm deliverable path in active phase doc
+2. Register module in [LLD.md](../../architecture/LLD.md)
+3. Use ES module `.js` extension in imports: `import { x } from "./module.js"`
+
+## Stable foundation
+
+These exist and should change only when a phase explicitly requires it:
+
+- `app/server.js`, `app/state.js`, `app/websocket.js`, `app/logger.js`
+- `public/index.html`, `public/client.js`, `public/canvas.js`
+
+Extend via new modules rather than inflating stable files.
+
+## Import direction
+
+```
+tests/ → helpers/ → (browser via Playwright)
+app/server.js → app/*
+public/client.js → public/canvas.js
+```
+
+Never: `app/` → `helpers/` or `app/` → `tests/`
+
+## File naming
+
+- kebab-case for multi-word filenames if needed; current code uses single-word (`canvas.js`)
+- Test specs: `*.spec.js` under `tests/`
+- Match phase deliverable names exactly (`helpers/pixel.js`, not `helpers/pixelHelper.js`)

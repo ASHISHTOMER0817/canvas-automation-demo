@@ -1,0 +1,43 @@
+---
+description: Enforce State, WebSocket, Canvas, and Playwright layer ownership boundaries
+alwaysApply: true
+---
+
+# Domain Layer Boundaries
+
+## Why this rule exists
+
+Entangling transport, domain logic, and rendering causes race conditions, untestable code, and violations of the assignment's architectural story.
+
+## Rule 1 — State owns business logic
+
+- **Owner:** `app/state.js`
+- **Mutates:** `active`, `balance`, `timestamp` (via `getSnapshot()`)
+- **Forbidden elsewhere:** timers or logic that toggle `active` or increment `balance` outside `state.js`
+
+## Rule 2 — WebSocket owns transport
+
+- **Owner:** `app/websocket.js`
+- **Does:** broadcast `JSON.stringify(appState.getSnapshot())` on interval and on connect
+- **Forbidden:** calculating or mutating domain state inside WebSocket handlers
+
+## Rule 3 — Canvas owns rendering
+
+- **Owner:** `public/canvas.js`
+- **Does:** draw UI from `{ active, balance, timestamp }` passed to `render(state)`
+- **Forbidden:** WebSocket, `fetch`, or server calls inside canvas code
+
+## Rule 4 — Playwright interacts via pixels
+
+- **Owner:** `tests/`, `helpers/`
+- **Does:** pixel inspection, coordinate math, mouse actions
+- **Forbidden:** `page.locator('button')`, CSS selectors, XPath, text locators, DOM visibility checks
+
+## Rule 5 — Small modules
+
+- One responsibility per file; split when a file grows beyond a single concern
+- Server WS (`app/websocket.js`) ≠ Playwright WS helper (`helpers/websocket.js`) — see ADR-006
+
+## Violation response
+
+If a change requires breaking a boundary, stop and update [architecture/HLD.md](../../architecture/HLD.md), add an [ADR](../../architecture/ADR.md), and revise the phase spec before coding.

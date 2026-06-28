@@ -1,0 +1,52 @@
+---
+description: Descriptive naming for files, functions, variables, and log scopes
+alwaysApply: true
+---
+
+# Naming Conventions
+
+## Why this rule exists
+
+Interview demos require reading code aloud. Cryptic names (`fn`, `data`, `temp`, `x`) waste time and hide intent.
+
+## Files and directories
+
+- Name by **responsibility**: `pixel.js`, `coordinate.js`, `canvas.spec.js`
+- Avoid vague names: `utils.js`, `common.js`, `misc.js`, `helpers2.js`
+
+## Functions
+
+- Factories: `createAppState`, `createLogger`, `createCanvasRenderer`
+- Actions: verb-first — `broadcastState`, `drawStatusRectangle`, `waitUntilColorChanges`
+- Queries: `getSnapshot`, `getPixelColor`, `isTargetReady`
+- Boolean predicates: `is`/`has` prefix — `isTargetReady`, not `checkTarget`
+
+## Variables
+
+```javascript
+// ✅ GOOD
+const broadcastIntervalMs = 1000;
+const statusLabel = state.active ? "ACTIVE" : "INACTIVE";
+
+// ❌ BAD
+const d = 1000;
+const flag = state.active;
+```
+
+## Constants
+
+- SCREAMING_SNAKE_CASE: `ACTIVE_TOGGLE_MS`, `COLOR_ACTIVE`, `BROADCAST_INTERVAL_MS`
+
+## Log scopes
+
+- Match module role: `"server"`, `"websocket"`, `"pixel"`, `"circuit-breaker"`
+- One scope per factory instance; do not reuse `"app"` everywhere
+
+## Test descriptions
+
+- Playwright test titles read as behavior: `"transitions from gray to green when active becomes true"`
+- Not: `"test 1"`, `"canvas works"`
+
+## Snapshot fields
+
+Use documented names exactly: `active`, `balance`, `timestamp` — do not rename to `isActive`, `amount`, `ts` without LLD + ADR update.

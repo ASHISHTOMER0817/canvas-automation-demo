@@ -1,0 +1,22 @@
+{
+  "name": "canvas-automation-demo",
+  "version": "1.0.0",
+  "description": "AI-native canvas automation demo with Express, WebSocket, and HTML5 Canvas",
+  "type": "module",
+  "main": "app/server.js",
+  "scripts": {
+    "start": "node app/server.js",
+    "test": "node --test tests/**/*.spec.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "playwright": "^1.49.1"
+  }
+}

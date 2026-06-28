@@ -1,0 +1,44 @@
+---
+description: Architecture folder is the authoritative source of truth for all design and implementation
+alwaysApply: true
+---
+
+# Architecture Source of Truth
+
+## Why this rule exists
+
+This project spans 14 phased deliverables referenced across multiple assignment questions. Without a single authoritative design source, code and docs drift apart and become hard to explain in interviews.
+
+## Mandatory reads before coding
+
+1. [architecture/README.md](../../architecture/README.md) — invariants, phase index, constraints
+2. [architecture/HLD.md](../../architecture/HLD.md) — system layers and data flow
+3. [architecture/LLD.md](../../architecture/LLD.md) — module APIs and contracts
+4. The **active phase document** in [architecture/phases/](../../architecture/phases/)
+
+## Document-first workflow
+
+When implementing, modifying, or deciding architecture:
+
+1. Read the relevant phase doc and note acceptance criteria.
+2. If `HLD.md`, `LLD.md`, or `ADR.md` do not yet cover the change area, **create or extend them before writing code**.
+3. Implement to match the documented design.
+4. If implementation must differ, **update architecture docs first**, add an [ADR](../../architecture/ADR.md) entry with reasoning, then code.
+
+## Never contradict architecture
+
+- Do not violate the five rules in [architecture/README.md](../../architecture/README.md#architectural-rules).
+- Do not skip phase dependencies (see phase doc **Dependencies** sections).
+- Do not introduce excluded technologies listed in README **Things To Avoid**.
+
+## Phase alignment
+
+Match work to the current phase deliverable (e.g., `helpers/pixel.js` belongs to phase 3, not phase 5). Do not implement future-phase features unless the phase doc explicitly allows preparatory work.
+
+## Sync checklist (every feature change)
+
+- [ ] Phase doc acceptance criteria met
+- [ ] LLD module catalog updated if APIs changed
+- [ ] HLD updated if layers or data flow changed
+- [ ] ADR added if a deliberate design choice was made
+- [ ] README phase index still accurate

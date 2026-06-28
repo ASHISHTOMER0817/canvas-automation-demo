@@ -1,0 +1,50 @@
+---
+description: Maintain Clean Architecture layering — domain at center, infrastructure at edges
+alwaysApply: true
+---
+
+# Clean Architecture
+
+## Why this rule exists
+
+Clean Architecture ensures business rules (state simulation) survive changes to transport (WebSocket) or UI (Canvas) — critical when phases add interception and moving targets.
+
+## Dependency direction
+
+```
+Infrastructure (server.js, logger.js)
+        ↓ depends on
+Application (websocket.js — orchestrates broadcast)
+        ↓ depends on
+Domain (state.js — business rules)
+        ↓ exposed as
+Snapshot DTO { active, balance, timestamp }
+        ↓ consumed by
+Presentation (public/client.js → canvas.js)
+```
+
+**Rule:** inner layers never import outer layers. `state.js` must not import Express, `ws`, or DOM code.
+
+## Entities and use cases
+
+- **Entity:** snapshot fields and their mutation rules (`active` toggles every 4s, `balance` increments every 1s)
+- **Use case:** `getSnapshot()` is the boundary DTO; consumers never peek at internal timers
+
+## Adapters
+
+- **Driving adapter:** Playwright tests drive the system through the browser
+- **Driven adapters:** Express static server, WebSocket broadcast, file logger
+
+## Frameworks at the boundary
+
+Express, `ws`, Playwright, and Canvas 2D APIs stay at the edges. Wrap framework calls in small modules so tests target helpers, not framework globals.
+
+## When adding features
+
+Ask: "Is this domain logic, application orchestration, or infrastructure?"
+- Moving target **physics** → likely `state.js` or a dedicated domain module
+- **Drawing** the target → `canvas.js`
+- **Detecting** target color → `helpers/pixel.js`
+- **Delaying WS messages** → `helpers/websocket.js` (test adapter)
+
+Update [LLD.md](../../architecture/LLD.md) when introducing a new layer or adapter.

@@ -1,0 +1,45 @@
+---
+description: High cohesion within modules, low coupling between modules
+alwaysApply: true
+---
+
+# High Cohesion, Low Coupling
+
+## Why this rule exists
+
+Tight coupling between Canvas and server code would force every phase change to touch multiple layers. High cohesion makes each file understandable in isolation during interviews.
+
+## High cohesion — keep related code together
+
+- All color constants and draw functions belong in `canvas.js`
+- All interval timers for domain fields belong in `state.js`
+- All pixel RGB utilities belong in `helpers/pixel.js`
+
+Functions in a module should cooperate toward **one** purpose described in [LLD.md](../../architecture/LLD.md).
+
+## Low coupling — minimize knowledge of internals
+
+- WebSocket module knows `appState.getSnapshot()` — not how `active` toggles
+- Canvas knows `state.active` — not WebSocket reconnect timing
+- Tests import helpers — not `app/state.js` internals
+
+## Preferred coupling styles
+
+```javascript
+// ✅ GOOD — depends on narrow interface
+attachWebSocketServer(httpServer, appState, logger);
+
+// ❌ BAD — reaches into closure state
+import { active, balance } from "./state.js";
+```
+
+## When coupling is acceptable
+
+- `server.js` as composition root wiring concrete modules
+- Shared **constants** for snapshot field names (define once, import where needed)
+
+## Red flags
+
+- Circular imports between `app/` modules
+- Helpers importing from `app/` (tests should mirror browser behavior, not server internals)
+- Changing one module forces unrelated test file edits

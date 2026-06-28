@@ -1,0 +1,70 @@
+---
+description: Documentation requirements — keep architecture, code, and phases synchronized
+alwaysApply: true
+---
+
+# Documentation Requirements
+
+## Why this rule exists
+
+This project supports assignment questions Q21 and Q23 and live interview walkthroughs. Out-of-date docs are worse than no docs.
+
+## Documentation hierarchy
+
+| Document | Purpose | When to update |
+|----------|---------|----------------|
+| [architecture/phases/](../../architecture/phases/) | Phase scope, deliverables, acceptance criteria | Scope or criteria change |
+| [architecture/HLD.md](../../architecture/HLD.md) | System layers, data flow, constraints | New layer, technology, or flow |
+| [architecture/LLD.md](../../architecture/LLD.md) | Module APIs, constants, contracts | Any module API or file added |
+| [architecture/ADR.md](../../architecture/ADR.md) | Decision reasoning | Any deliberate architectural choice |
+| [architecture/README.md](../../architecture/README.md) | Roadmap index, invariants | New phase or rule |
+| [README.md](../../README.md) | Setup, scripts, layout | User-facing run instructions change |
+| `docs/` | Assignment answers | When assignment deliverables need writeups |
+
+## Mandatory workflow (no exceptions)
+
+### Before implementing a feature
+
+1. Read the relevant phase document
+2. Confirm `HLD.md`, `LLD.md`, and `ADR.md` exist and cover the work — **create or extend if missing**
+3. Note acceptance criteria as a checklist
+
+### During implementation
+
+- If you discover the design must change: **stop**, update architecture docs + ADR, then continue
+- Do not "fix forward" in code and backfill docs later
+
+### After implementation
+
+- [ ] LLD module catalog matches actual files and exports
+- [ ] Phase acceptance criteria documented as met (or update criteria if legitimately changed)
+- [ ] ADR added for non-obvious choices
+- [ ] README project layout updated if directories added
+
+## Architectural change record
+
+Every ADR entry must include:
+
+- **Context** — problem or constraint
+- **Decision** — what was chosen
+- **Consequences** — tradeoffs
+- **Alternatives considered**
+
+## Phase 14 diagrams
+
+When reaching phase 14, produce diagrams listed in [phase-14-documentation.md](../../architecture/phases/phase-14-documentation.md) and ensure they match implemented reality.
+
+## Code comments
+
+- Prefer self-documenting names over comments
+- Comment only non-obvious algorithms (coordinate transform, circuit breaker logic, Fibonacci sequence)
+- No commented-out code in commits
+
+## What not to document
+
+- Do not duplicate LLD content in random markdown files
+- Do not create `NOTES.md` or ad-hoc docs outside `architecture/` and `docs/` unless user requests
+
+## Agent behavior
+
+When asked to implement without reading architecture: **read architecture first**. When docs and code conflict: **docs win until docs are updated to reflect an approved change**.

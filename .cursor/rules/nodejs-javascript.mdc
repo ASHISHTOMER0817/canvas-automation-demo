@@ -1,0 +1,73 @@
+---
+description: JavaScript and Node.js conventions for this ES module project
+globs: "**/*.js"
+alwaysApply: false
+---
+
+# JavaScript and Node.js Best Practices
+
+## Why this rule exists
+
+Consistent JS style across server, browser, helpers, and tests reduces friction across 14 phases.
+
+## Module system
+
+- ES modules only: `"type": "module"` in `package.json`
+- Always use `.js` extension in relative imports: `import { x } from "./state.js"`
+- Prefer named exports; default exports only when a single obvious export exists
+- Use `node:` prefix for built-ins: `import http from "node:http"`
+
+## Node version
+
+- Target Node.js **≥ 18** (see `engines` in package.json)
+- Use modern syntax: optional chaining, nullish coalescing, `Object.freeze` for constant maps
+
+## Factory pattern (project standard)
+
+```javascript
+export function createAppState() {
+  // private closure state
+  return { getSnapshot, start, stop };
+}
+```
+
+Avoid mutable module-level state except in composition root.
+
+## Async
+
+- Prefer `async/await` over raw Promise chains in helpers
+- Use `try/catch/finally` with logging in async boundaries
+- Do not block event loop with sync file I/O in hot paths (logger append is acceptable)
+
+## Browser code (`public/`)
+
+- Vanilla JS modules via `<script type="module">`
+- No bundler unless explicitly approved by ADR
+- Canvas rendering loop independent of WebSocket tick rate (phase 1 requirement)
+
+## Dependencies
+
+- Minimize npm packages — assignment excludes React, TS, canvas libraries
+- Before adding a dependency: check [README Things To Avoid](../../architecture/README.md#things-to-avoid), add ADR if justified
+
+## Security (demo scope)
+
+- Static file serving only; no user input endpoints yet
+- If adding endpoints later: validate input, never `eval`, sanitize before logging
+- `JSON.parse` in WS client: wrap in try/catch when messages may be corrupted (phase 11)
+
+## Formatting
+
+- Match existing style: double quotes, 2-space indent, semicolons
+- Trailing commas in multi-line objects/arrays
+- Early returns over deep nesting
+
+## Process lifecycle
+
+- Handle `SIGINT` and `SIGTERM` for graceful shutdown (see `server.js`)
+- Clear all intervals on `stop()` to prevent orphaned timers in tests
+
+## Playwright + Node
+
+- Keep Playwright imports in `tests/` and `helpers/` only — not in `app/`
+- Share constants via import, not copy-paste between server and test code

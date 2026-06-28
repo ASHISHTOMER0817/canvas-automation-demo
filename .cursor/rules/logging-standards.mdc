@@ -1,0 +1,63 @@
+---
+description: Structured logging via createLogger — console plus logs/ directory
+globs: "{app,helpers,tests,public}/**/*.js"
+alwaysApply: false
+---
+
+# Logging Standards
+
+## Why this rule exists
+
+Phases 6–12 manipulate timing and packets. Without structured logs in `logs/`, race conditions and injection bugs are not diagnosable.
+
+## Use the project logger
+
+```javascript
+import { createLogger } from "../app/logger.js"; // helpers/tests: adjust path
+const logger = createLogger("pixel");
+logger.info("Captured pixel at (120, 80): rgb(34, 197, 94)");
+logger.warn("Retry attempt 2/5");
+logger.error(`Assertion failed: ${message}`);
+```
+
+**Do not** add alternate logging libraries (winston, pino) unless ADR approves.
+
+## Log format (fixed)
+
+```
+[ISO8601] [LEVEL] [scope] message
+```
+
+Written to console and `logs/app.log`. Do not change format without LLD update.
+
+## Required events (phase 13 target)
+
+Log at boundaries when implementing or extending:
+
+| Event | Scope example | When |
+|-------|---------------|------|
+| Connections | `websocket` | client connect/disconnect |
+| Packets | `websocket`, `ws-helper` | send/receive/modify/inject |
+| Coordinates | `coordinate` | computed mouse position |
+| Pixel transitions | `pixel` | color change detected |
+| Mouse actions | `playwright` | click, hover, drag |
+| Assertions | `assert` | pass/fail with expected vs actual |
+| Errors | any | all caught and thrown errors |
+
+## Levels
+
+- `info` — normal lifecycle and successful operations
+- `warn` — retries, degraded behavior, unexpected but handled
+- `error` — failures requiring attention
+
+## Sensitive data
+
+This sandbox has no secrets. Do not log fabricated credentials. Balance/active values are fine — they are demo state.
+
+## Performance
+
+Logging is async append to file — acceptable for demo scale. Avoid logging inside tight animation loops (60fps canvas); log on state transitions instead.
+
+## Tests
+
+Log key automation steps so `logs/app.log` tells the story of a test run without re-running headed browser.

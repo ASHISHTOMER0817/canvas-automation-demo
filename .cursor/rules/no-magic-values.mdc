@@ -1,0 +1,60 @@
+---
+description: Replace magic strings and magic numbers with named constants
+globs: "**/*.{js,html,css}"
+alwaysApply: false
+---
+
+# No Magic Strings or Numbers
+
+## Why this rule exists
+
+Unlabeled literals (`4000`, `"#22c55e"`, `"ACTIVE"`) hide intent and cause silent mismatches between canvas colors and pixel assertions.
+
+## Required pattern
+
+Define constants at module top with descriptive names:
+
+```javascript
+// ✅ GOOD — app/state.js
+const ACTIVE_TOGGLE_MS = 4000;
+const BALANCE_INCREMENT = 1;
+
+// ✅ GOOD — public/canvas.js
+const COLOR_ACTIVE = "#22c55e";
+const COLOR_INACTIVE = "#6b7280";
+
+// ❌ BAD
+setInterval(() => { active = !active; }, 4000);
+if (r === 34 && g === 197 && b === 94) { ... }
+```
+
+## Group constants by domain
+
+| Domain | Examples | Location |
+|--------|----------|----------|
+| Timing | `BROADCAST_INTERVAL_MS`, `ACTIVE_TOGGLE_MS` | respective module |
+| Colors | `COLOR_ACTIVE`, RGB tuples for assertions | `canvas.js` / `helpers/pixel.js` |
+| Snapshot fields | field name strings if needed in helpers | shared `constants/snapshot.js` when phase 6+ needs them |
+| Log scopes | `"server"`, `"websocket"` | call site string is OK if matches scope purpose |
+| Env config | `PORT` default | `Number(process.env.PORT) \|\| 3000` with named default constant |
+
+## Snapshot and protocol strings
+
+WebSocket payload fields are `active`, `balance`, `timestamp`. If referenced in multiple files, extract:
+
+```javascript
+export const SNAPSHOT_FIELDS = Object.freeze({
+  ACTIVE: "active",
+  BALANCE: "balance",
+  TIMESTAMP: "timestamp",
+});
+```
+
+## RGB in tests
+
+Define expected colors as named constants shared between canvas palette and pixel helper — never scatter raw `[34, 197, 94]` across specs.
+
+## Exceptions
+
+- `0`, `1`, `-1` in obvious loop/index context
+- Standard HTTP status codes when used with clear variable names

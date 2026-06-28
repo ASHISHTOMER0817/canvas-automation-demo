@@ -1,0 +1,36 @@
+---
+description: Don't Repeat Yourself — centralize shared logic in helpers and constants
+alwaysApply: true
+---
+
+# DRY (Don't Repeat Yourself)
+
+## Why this rule exists
+
+Duplicated pixel math, coordinate conversion, or snapshot parsing will diverge under phase 6–12 changes and produce flaky tests.
+
+## Single sources of truth
+
+| Logic | Owner |
+|-------|-------|
+| Snapshot shape | `state.js` + documented in LLD |
+| Color → active/inactive | `canvas.js` constants; tests read pixels, not duplicate hex values inline |
+| RGB inspection | `helpers/pixel.js` |
+| Canvas → mouse coords | `helpers/coordinate.js` |
+| WS message delay/inject | `helpers/websocket.js` |
+| Log format | `logger.js` only |
+
+## Rules
+
+- If the same 3+ lines appear in two files, extract to a helper or shared constant module
+- Tests call helpers; they do not reimplement `getPixelColor` inline
+- Packet field names (`active`, `balance`, `timestamp`) — reference from one constants module when helpers need them (phase 6+)
+
+## Acceptable repetition
+
+- Thin wiring in `server.js` (composition only)
+- Phase-specific test setup that is genuinely unique
+
+## DRY vs YAGNI
+
+Extract when **second use exists or is imminent per phase doc** — not for hypothetical future features.

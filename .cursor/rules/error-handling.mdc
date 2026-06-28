@@ -1,0 +1,60 @@
+---
+description: Consistent error handling — log, fail visibly, never swallow silently
+globs: "**/*.js"
+alwaysApply: false
+---
+
+# Error Handling
+
+## Why this rule exists
+
+Automation tests against Canvas and WebSocket are inherently flaky without clear error trails. Silent failures waste hours in phase 8+ debugging.
+
+## Principles
+
+1. **Never empty catch blocks**
+2. **Log with scope** via injected `createLogger`
+3. **Preserve cause** when rethrowing: `throw new Error("...", { cause: error })`
+4. **Fail fast** on programmer errors (invalid args); **recover gracefully** on runtime/network issues where phase requires it
+
+## Server patterns
+
+```javascript
+// ✅ WebSocket client error — log, continue serving others
+socket.on("error", (error) => {
+  logger.error(`WebSocket client error: ${error.message}`);
+});
+
+// ✅ Shutdown — ordered cleanup
+function shutdown(signal) {
+  logger.info(`Received ${signal}, shutting down`);
+  stopBroadcasting();
+  appState.stop();
+  httpServer.close(() => process.exit(0));
+}
+```
+
+## Logger write failures
+
+`logger.js` logs file write failures to console — do not recurse into logger.
+
+## Playwright helpers
+
+- Throw descriptive errors: `"Pixel did not transition to active color within 10000ms at (x,y)"`
+- Include context: coordinates, expected RGB, actual RGB, elapsed time
+- Circuit breaker (phase 8): catch transient failures, log attempt count, rethrow after threshold
+
+## Async errors
+
+- Prefer `async/await` with try/catch in helpers
+- Playwright: use built-in timeouts (`page.waitFor...`) over naked infinite loops
+
+## Do not
+
+- `catch (e) {}` — forbidden
+- `console.log` for errors in app code — use `logger.error`
+- Crash entire server on single client disconnect
+
+## Document new failure modes
+
+Add to [LLD.md](../../architecture/LLD.md) when introducing new error types or recovery behavior.

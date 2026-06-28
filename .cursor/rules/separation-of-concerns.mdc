@@ -1,0 +1,39 @@
+---
+description: Keep transport, domain, rendering, and automation concerns in separate modules
+alwaysApply: true
+---
+
+# Separation of Concerns
+
+## Why this rule exists
+
+Mixed concerns make WebSocket interception, pixel tests, and shutdown logic impossible to reason about independently.
+
+## Concern map
+
+| Concern | Location | Must not contain |
+|---------|----------|------------------|
+| HTTP static files | `app/server.js` | Canvas draw code |
+| Domain simulation | `app/state.js` | Express or `ws` imports |
+| WS broadcast | `app/websocket.js` | Balance/toggle logic |
+| Logging | `app/logger.js` | Business rules |
+| WS client | `public/client.js` | Canvas drawing |
+| Canvas render | `public/canvas.js` | WebSocket setup |
+| Pixel inspection | `helpers/pixel.js` | Coordinate conversion |
+| Coordinates | `helpers/coordinate.js` | Assertion messages |
+| WS interception | `helpers/websocket.js` | Server-side broadcast |
+
+## File-level signals of violation
+
+- `canvas.js` importing or opening WebSocket
+- `state.js` calling `client.send()`
+- `websocket.js` (server) modifying `balance` directly
+- Test spec duplicating RGB parsing that belongs in `pixel.js`
+
+## Refactoring guidance
+
+Extract shared logic into the lowest-level helper that owns that concern. Pass results upward; do not reach sideways into unrelated modules.
+
+## Phase 13 logging
+
+Logging is cross-cutting but implemented via injected `createLogger(scope)` — log **calls** live at boundaries; log **formatting** lives only in `logger.js`.

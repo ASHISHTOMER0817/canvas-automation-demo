@@ -1,0 +1,54 @@
+---
+description: Depend on abstractions — inject dependencies via factory parameters
+alwaysApply: true
+---
+
+# Dependency Inversion
+
+## Why this rule exists
+
+Hard-coded dependencies make Playwright tests and unit tests brittle. Inversion enables mock state, captured logs, and isolated helper tests.
+
+## Pattern in this project
+
+Use factory functions with injected dependencies:
+
+```javascript
+// ✅ Server composes dependencies
+const logger = createLogger("server");
+const appState = createAppState();
+attachWebSocketServer(httpServer, appState, createLogger("websocket"));
+
+// ✅ WebSocket depends on abstraction (any object with getSnapshot)
+function attachWebSocketServer(httpServer, appState, logger) {
+  const payload = JSON.stringify(appState.getSnapshot());
+}
+```
+
+## Apply inversion when
+
+- A module needs logging → inject `logger`, do not import a global logger
+- Tests need controllable state → inject mock `{ getSnapshot, start, stop }`
+- Helpers need config → pass options object to factory, not `process.env` deep inside
+
+## Do not over-abstract
+
+- No DI container library
+- No interfaces in TypeScript (project is plain JS)
+- Inversion via **function parameters** and **factory returns** is sufficient
+
+## Composition root
+
+Only `app/server.js` wires concrete implementations. All other modules receive what they need.
+
+## Test example
+
+```javascript
+const snapshots = [];
+const mockState = {
+  getSnapshot: () => ({ active: true, balance: 42, timestamp: 0 }),
+  start: () => {},
+  stop: () => {},
+};
+// pass mockState to module under test
+```

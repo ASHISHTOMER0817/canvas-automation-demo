@@ -1,0 +1,46 @@
+---
+description: Apply SOLID principles to modules, factories, and test helpers
+alwaysApply: true
+---
+
+# SOLID Principles
+
+## Why this rule exists
+
+SOLID keeps the sandbox modular and interview-ready: each file has a clear reason to change.
+
+## Single Responsibility (S)
+
+- `state.js` — domain simulation only
+- `websocket.js` — transport only
+- `canvas.js` — drawing only
+- Each helper (`pixel.js`, `coordinate.js`) — one automation concern
+
+If you describe a module with "and", split it.
+
+## Open/Closed (O)
+
+- Extend behavior via new helpers or factory options, not by editing stable foundation files (`server.js`, `state.js`) unless the phase requires it
+- WebSocket interception: add capabilities to `helpers/websocket.js` without changing server broadcast logic
+
+## Liskov Substitution (L)
+
+- Factories return consistent interfaces: `createLogger(scope)` always exposes `info`, `warn`, `error`
+- Test doubles should satisfy the same contract as production factories
+
+## Interface Segregation (I)
+
+- Export narrow public objects from factories; keep timers and private vars in closures
+- Example: `createAppState()` returns `{ getSnapshot, start, stop }` — not raw mutable fields
+
+## Dependency Inversion (D)
+
+- High-level modules depend on abstractions passed in, not concrete globals
+- `attachWebSocketServer(httpServer, appState, logger)` receives dependencies; it does not import a singleton state
+- Tests inject mock `appState` and capture logs via injected logger
+
+## Anti-patterns
+
+- God file combining state + WS + HTTP
+- Exporting mutable module-level `let active` for external mutation
+- Helpers that both click pixels and parse WebSocket packets

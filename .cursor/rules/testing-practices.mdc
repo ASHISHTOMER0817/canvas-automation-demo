@@ -1,0 +1,68 @@
+---
+description: Testing practices — deterministic, helper-driven, pixel-based Playwright tests
+globs: "{tests,helpers}/**/*"
+alwaysApply: false
+---
+
+# Testing Practices
+
+## Why this rule exists
+
+The assignment evaluates automation quality: pixel interaction, WS manipulation, race handling, and assertions — not DOM clicking.
+
+## Test stack
+
+- **E2E:** `@playwright/test` — `tests/*.spec.js`
+- **Unit:** Node.js built-in `node --test` for pure helpers when logic warrants it
+- **Run:** `npm test`
+
+## Every new feature must provide
+
+Per [architecture/README.md](../../architecture/README.md#testing-strategy):
+
+1. One clear responsibility under test
+2. Reusable helper (not inline duplication in spec)
+3. Descriptive logs during test execution
+4. **Deterministic behavior** — no `Math.random()` without fixed seed
+5. No duplicated logic across specs
+
+## Playwright rules
+
+- Interact only via pixel/coordinates — see domain boundary Rule 4
+- Use helpers: `getPixelColor`, `waitUntilColorChanges`, `helpers/coordinate.js`
+- No `page.locator('button')`, `getByText`, CSS selectors
+- Prefer Playwright auto-wait and explicit timeouts over `page.waitForTimeout` except where phase 7–8 intentionally inject delays
+
+## Test structure
+
+```javascript
+// Arrange — start server or use webServer config
+// Act — pixel interaction via helpers
+// Assert — pixel state or helper assertion module (phase 12)
+```
+
+## Determinism
+
+- Moving target (phase 2): movement must be deterministic and configurable
+- Fibonacci delays (phase 7): explicit sequence, not random network
+- Seed or fixed clock if time-dependent logic is tested
+
+## Server lifecycle
+
+- Start app before tests (`webServer` in Playwright config or programmatic spawn)
+- Use unique port or default 3000 consistently
+- Clean shutdown after suite
+
+## Assertions (phase 12+)
+
+Extract reusable business-scenario checks to assertion helpers. Specs read like scenarios; helpers contain comparison logic.
+
+## Do not
+
+- Skip tests with `.skip` without issue reference
+- Depend on test execution order
+- Hardcode sleeps as primary synchronization (circuit breaker phase 8 replaces this)
+
+## Coverage expectation
+
+Each phase deliverable has at least one test proving acceptance criteria before marking phase complete.

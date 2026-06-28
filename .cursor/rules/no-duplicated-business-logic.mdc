@@ -1,0 +1,41 @@
+---
+description: Business logic lives in one place — never duplicate domain rules
+alwaysApply: true
+---
+
+# No Duplicated Business Logic
+
+## Why this rule exists
+
+When tests reimplement "active means green" or "balance increments by 1", assertions drift from production behavior and produce false passes or failures.
+
+## Single owners for business rules
+
+| Rule | Owner | Consumers |
+|------|-------|-----------|
+| When `active` toggles | `app/state.js` | WS broadcast, canvas render |
+| How `balance` changes | `app/state.js` | WS broadcast, canvas render |
+| What green/inactive looks like | `public/canvas.js` | `helpers/pixel.js` reads result |
+| When target is "ready" | `helpers/pixel.js` | tests call helper |
+| WS delay/inject behavior | `helpers/websocket.js` | tests call helper |
+
+## Tests assert outcomes, not reimplement logic
+
+```javascript
+// ✅ GOOD
+await waitUntilColorChanges(page, { expected: COLOR_ACTIVE });
+
+// ❌ BAD — duplicates canvas color logic in spec
+const [r, g, b] = await getPixel(...);
+expect(r).toBe(34); // hardcoded duplicate of canvas.js
+```
+
+## Server vs client
+
+- Server is authoritative for `active` and `balance`
+- Client canvas displays server state; tests verify via pixels and intercepted WS
+- Never duplicate toggle timing in `public/client.js`
+
+## Refactor trigger
+
+If you copy a conditional from one module to another, stop and extract to the owning module or a shared helper referenced in [LLD.md](../../architecture/LLD.md).

@@ -1,0 +1,42 @@
+---
+description: Keep solutions simple (KISS) and build only what phases require (YAGNI)
+alwaysApply: true
+---
+
+# KISS and YAGNI
+
+## Why this rule exists
+
+This is an educational automation demo, not a production platform. Over-engineering obscures the techniques the assignment evaluates.
+
+## KISS — Keep It Simple, Stupid
+
+- Plain JavaScript factories over class hierarchies
+- Native `setInterval` over job queues
+- Canvas 2D API over rendering libraries
+- Node built-in `node:test` and Playwright — no extra test frameworks
+
+**Prefer:** a 40-line helper with one exported function  
+**Avoid:** configurable plugin systems for a single test scenario
+
+## YAGNI — You Aren't Gonna Need It
+
+Do not add until a phase doc requires it:
+
+- Database or persistence
+- Auth, JWT, sessions
+- Config files for values used once
+- Generic "framework" abstractions around Playwright
+- React, TypeScript, bundlers (explicitly excluded)
+
+## Phase-scoped delivery
+
+Implement only the current phase acceptance criteria. Phase 5 needs gray→green transition — not phase 10 chained actions.
+
+## Simple error paths
+
+Return early, log clearly, avoid nested retry frameworks unless phase 8 (circuit breaker) is active.
+
+## When complexity is justified
+
+Document in [ADR.md](../../architecture/ADR.md) when adding complexity: Fibonacci delays (phase 7), circuit breaker (phase 8), dynamic offset recalc (phase 9).
